@@ -1,0 +1,19 @@
+# 构建产物
+target/
+node_modules/
+dist/
+dist-ssr/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 日志
+logs/
+*.log
+
+# 本地环境
+.env
+*.local
+.DS_Store

@@ -1,0 +1,74 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mcp-platform
+  servlet:
+    multipart:
+      max-file-size: 5MB # Skill/Resource 上传单文件上限，与 MeStudioFileController 保持一致
+      max-request-size: 6MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://192.168.110.246:3306/mcp_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    hikari:
+      connection-timeout: 5000
+      validation-timeout: 3000
+      initialization-fail-timeout: 1 # 启动时立即检查数据库，连接失败直接暴露原因
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    encoding: UTF-8
+    placeholder-replacement: false # 迁移脚本里出现 ${} 只是字面说明，不当作占位符替换
+  data:
+    redis:
+      host: 192.168.110.246
+      port: 6379
+      password:
+      database: 0
+      timeout: 3000ms
+  ai:
+    mcp:
+      server:
+        name: mcp-platform
+        version: 0.1.0
+        protocol: STREAMABLE # MCP 走 streamable HTTP
+        type: SYNC
+        capabilities:
+          tool-change-notification: true # 能力发布/下线时通知客户端重拉列表
+        annotation-scanner:
+          enabled: false # 能力统一由注册中心注册，不用注解扫描
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+mcp:
+  platform:
+    jwt:
+      secret: mcp-platform-local-dev-secret-change-me
+      expire-seconds: 86400
+    cors:
+      # 允许跨域访问 /api/** 的前端源，逗号分隔；留空表示不放行跨域
+      allowed-origins:
+    storage:
+      s3:
+        endpoint: http://localhost:9000
+        region: us-east-1
+        bucket: mcp-platform
+        access-key: admin
+        secret-key: 123456abc
+        presign-expire-seconds: 300
+    external-datasource:
+      pool-max-size: 5
+      # 数据源密码 AES-GCM 加密密钥，落库前用它加密 password_encrypted
+      secret: mcp-platform-local-dev-datasource-secret-change-me
+    dsl:
+      total-timeout-ms: 10000 # 单次工具调用的总超时
+      default-max-rows: 100 # sql 步骤默认返回行数
+      max-max-rows: 1000 # sql 步骤允许配置的行数上限
+    rate-limit:
+      default-per-minute: 60 # 能力未单独配置限流时，每 Token 每分钟的调用上限
+      tool-default-per-minute: 600 # 能力级总限流：单能力每分钟所有 Token 合计上限
